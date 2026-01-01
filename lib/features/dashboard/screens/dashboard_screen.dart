@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../auth/controllers/auth_controller.dart';
+import '../../research_hub/screens/research_hub_screen.dart';
+import '../../study_hub/screens/study_hub_screen.dart';
 import '../models/dashboard_models.dart';
 import '../services/dashboard_service.dart';
 import '../widgets/feature_card.dart';
@@ -24,7 +26,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
     // Route to feature screen based on feature.key
     switch (feature.key.toLowerCase()) {
       case 'research':
-        _navigateToFeature('Research');
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const ResearchHubScreen(),
+          ),
+        );
+        break;
+      case 'study':
+      case 'learn':
+      case 'tutor':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const StudyHubScreen(),
+          ),
+        );
         break;
       case 'documents':
       case 'files':
@@ -289,17 +306,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
+                Text(
+                  'Start a conversation with our specialized medical AI agents',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey[600],
+                  ),
+                ),
+                const SizedBox(height: 16),
 
-                // Features Grid
+                // Features Grid - 3 columns
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 0.9,
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: 0.85,
                   ),
                   itemCount: dashboard.features.length,
                   itemBuilder: (context, index) {
