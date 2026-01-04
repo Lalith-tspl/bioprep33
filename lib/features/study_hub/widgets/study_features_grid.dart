@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/responsive_utils.dart';
 import '../models/study_hub_models.dart';
 
 class StudyFeaturesGrid extends StatelessWidget {
@@ -59,7 +60,7 @@ class StudyFeaturesGrid extends StatelessWidget {
           child: Text(
             'Start a conversation with our specialized medical AI agents',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.isMobile ? 13 : 14,
               color: isDark ? Colors.grey[400] : Colors.grey[600],
             ),
           ),
@@ -68,11 +69,19 @@ class StudyFeaturesGrid extends StatelessWidget {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-            childAspectRatio: 0.85,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: context.responsive<int>(
+              mobile: 2,
+              tablet: 3,
+              desktop: 4,
+            ),
+            crossAxisSpacing: context.isMobile ? 12 : 16,
+            mainAxisSpacing: context.isMobile ? 12 : 16,
+            childAspectRatio: context.responsive<double>(
+              mobile: 0.9,
+              tablet: 0.85,
+              desktop: 0.9,
+            ),
           ),
           itemCount: StudyFeature.features.length,
           itemBuilder: (context, index) {
@@ -127,77 +136,111 @@ class StudyFeaturesGrid extends StatelessWidget {
 
   Widget _buildFeatureCard(BuildContext context, StudyFeature feature) {
     final featureColor = Color(feature.colorValue);
+    final isMobile = context.isMobile;
 
     return GestureDetector(
       onTap: () => onFeatureTap(feature),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(isMobile ? 14 : 16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1B2838) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isDark
-                ? Colors.grey.withOpacity(0.2)
+                ? Colors.grey.withOpacity(0.15)
                 : Colors.grey.withOpacity(0.1),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
+              color: featureColor.withOpacity(0.1),
+              blurRadius: 12,
               offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.start,
+        child: Stack(
           children: [
-            // Icon and Badge Row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Icon Container
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: featureColor.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
+            // Top gradient accent
+            Positioned(
+              top: -14,
+              left: -14,
+              right: -14,
+              child: Container(
+                height: 4,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      featureColor,
+                      featureColor.withOpacity(0.5),
+                    ],
                   ),
-                  child: Icon(
-                    _getIconForFeature(feature.iconName),
-                    color: featureColor,
-                    size: 24,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
                   ),
                 ),
-                // Badge
-                _buildBadge(feature.badge),
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                // Icon and Badge Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Icon Container
+                    Container(
+                      width: isMobile ? 44 : 48,
+                      height: isMobile ? 44 : 48,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            featureColor.withOpacity(0.25),
+                            featureColor.withOpacity(0.1),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        _getIconForFeature(feature.iconName),
+                        color: featureColor,
+                        size: isMobile ? 22 : 24,
+                      ),
+                    ),
+                    // Badge
+                    _buildBadge(feature.badge),
+                  ],
+                ),
+                const Spacer(),
+                // Title
+                Text(
+                  feature.title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: isMobile ? 14 : 15,
+                    color: isDark ? Colors.white : Colors.black87,
+                    letterSpacing: -0.2,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 6),
+                // Description
+                Text(
+                  feature.description,
+                  style: TextStyle(
+                    fontSize: isMobile ? 11 : 12,
+                    color: isDark ? Colors.grey[400] : Colors.grey[600],
+                    height: 1.3,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
-            ),
-            const Spacer(),
-            // Title
-            Text(
-              feature.title,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: isDark ? Colors.white : Colors.black87,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 6),
-            // Description
-            Text(
-              feature.description,
-              style: TextStyle(
-                fontSize: 12,
-                color: isDark ? Colors.grey[400] : Colors.grey[600],
-                height: 1.3,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

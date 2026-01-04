@@ -5,7 +5,7 @@ import 'package:bioapp/app.dart';
 
 void main() {
   testWidgets('Auth splash screen test', (WidgetTester tester) async {
-    await tester.pumpWidget(const BioDocsApp());
+    await tester.pumpWidget(const BioPrepApp());
     expect(find.byType(CircularProgressIndicator), findsWidgets);
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/responsive_utils.dart';
 import '../models/study_hub_models.dart';
 import '../widgets/study_session_setup.dart';
 import '../widgets/study_features_grid.dart';
@@ -84,10 +85,18 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
             actions: [
               // Credits Display
               Container(
-                margin: const EdgeInsets.only(right: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                margin: EdgeInsets.only(right: context.isMobile ? 8 : 12),
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.isMobile ? 12 : 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color: primaryColor.withOpacity(0.15),
+                  gradient: LinearGradient(
+                    colors: [
+                      primaryColor.withOpacity(0.2),
+                      const Color(0xFFEC4899).withOpacity(0.15),
+                    ],
+                  ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: primaryColor.withOpacity(0.3),
@@ -95,13 +104,14 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.toll, color: primaryColor, size: 18),
+                    const Icon(Icons.toll, color: Color(0xFFF59E0B), size: 18),
                     const SizedBox(width: 6),
-                    const Text(
-                      '100 Credits',
+                    Text(
+                      context.isMobile ? '100' : '100 Credits',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                        fontSize: context.isMobile ? 13 : 14,
+                        color: isDark ? Colors.white : Colors.black87,
                       ),
                     ),
                   ],
@@ -190,23 +200,25 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
                       ),
                       const SizedBox(height: 16),
                       // Title
-                      const Text(
+                      Text(
                         'Medical Learning Hub',
                         style: TextStyle(
-                          fontSize: 28,
+                          fontSize: context.isMobile ? 24 : 28,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: isDark ? Colors.white : Colors.black87,
                         ),
                       ),
                       const SizedBox(height: 8),
                       // Subtitle
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.isMobile ? 16 : 32,
+                        ),
                         child: Text(
                           'AI-powered study companion for exams and core concepts. Generate quizzes, flashcards, and get interactive explanations.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: context.isMobile ? 13 : 14,
                             color: isDark ? Colors.grey[400] : Colors.grey[600],
                             height: 1.4,
                           ),
@@ -222,7 +234,7 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
           // Main Content
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(context.responsivePadding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -231,17 +243,18 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
                     onStartSession: _startStudySession,
                     isDark: isDark,
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: context.isMobile ? 24 : 32),
 
                   // Study Features Section
                   _buildSectionHeader(
                     'Study Features',
                     'Powerful AI tools to enhance your learning',
                     isDark,
+                    context,
                   ),
                   const SizedBox(height: 16),
                   StudyFeaturesGrid(onFeatureTap: _onFeatureTap, isDark: isDark),
-                  const SizedBox(height: 32),
+                  SizedBox(height: context.isMobile ? 24 : 32),
 
                   // Recent Sessions
                   if (_recentSessions.isNotEmpty) ...[
@@ -249,6 +262,7 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
                       'Recent Sessions',
                       'Continue where you left off',
                       isDark,
+                      context,
                     ),
                     const SizedBox(height: 16),
                     RecentSessionsWidget(
@@ -256,12 +270,12 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
                       onSessionTap: _openRecentSession,
                       isDark: isDark,
                     ),
-                    const SizedBox(height: 32),
+                    SizedBox(height: context.isMobile ? 24 : 32),
                   ],
 
                   // Quick Stats Cards
-                  _buildQuickStats(isDark, primaryColor),
-                  const SizedBox(height: 32),
+                  _buildQuickStats(isDark, primaryColor, context),
+                  SizedBox(height: context.isMobile ? 24 : 32),
 
                   // Tips Section
                   _buildTipsCard(isDark),
@@ -274,14 +288,19 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title, String subtitle, bool isDark) {
+  Widget _buildSectionHeader(
+    String title,
+    String subtitle,
+    bool isDark,
+    BuildContext context,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
           style: TextStyle(
-            fontSize: 20,
+            fontSize: context.isMobile ? 18 : 20,
             fontWeight: FontWeight.bold,
             color: isDark ? Colors.white : Colors.black87,
           ),
@@ -290,7 +309,7 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
         Text(
           subtitle,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: context.isMobile ? 13 : 14,
             color: isDark ? Colors.grey[400] : Colors.grey[600],
           ),
         ),
@@ -298,39 +317,68 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
     );
   }
 
-  Widget _buildQuickStats(bool isDark, Color primaryColor) {
+  Widget _buildQuickStats(bool isDark, Color primaryColor, BuildContext context) {
+    final stats = [
+      ('Total Sessions', '24', Icons.history, const Color(0xFF6366F1)),
+      ('Study Hours', '18.5', Icons.timer, const Color(0xFFF59E0B)),
+      ('Avg Score', '85%', Icons.trending_up, const Color(0xFF10B981)),
+    ];
+
+    if (context.isMobile) {
+      return Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _buildStatCard(
+                  stats[0].$1,
+                  stats[0].$2,
+                  stats[0].$3,
+                  stats[0].$4,
+                  isDark,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildStatCard(
+                  stats[1].$1,
+                  stats[1].$2,
+                  stats[1].$3,
+                  stats[1].$4,
+                  isDark,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildStatCard(
+            stats[2].$1,
+            stats[2].$2,
+            stats[2].$3,
+            stats[2].$4,
+            isDark,
+          ),
+        ],
+      );
+    }
+
     return Row(
-      children: [
-        Expanded(
-          child: _buildStatCard(
-            'Total Sessions',
-            '24',
-            Icons.history,
-            Colors.blue,
-            isDark,
+      children: stats.map((stat) {
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(
+              right: stat != stats.last ? 12 : 0,
+            ),
+            child: _buildStatCard(
+              stat.$1,
+              stat.$2,
+              stat.$3,
+              stat.$4,
+              isDark,
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildStatCard(
-            'Study Hours',
-            '18.5',
-            Icons.timer,
-            Colors.orange,
-            isDark,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildStatCard(
-            'Avg Score',
-            '85%',
-            Icons.trending_up,
-            Colors.green,
-            isDark,
-          ),
-        ),
-      ],
+        );
+      }).toList(),
     );
   }
 
@@ -345,21 +393,33 @@ class _StudyHubScreenState extends State<StudyHubScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1B2838) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark
-              ? Colors.grey.withOpacity(0.2)
-              : Colors.grey.withOpacity(0.1),
+          color: color.withOpacity(0.2),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.1),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(height: 12),
           Text(
             value,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: FontWeight.bold,
               color: isDark ? Colors.white : Colors.black87,
             ),

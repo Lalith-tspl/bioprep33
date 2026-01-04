@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/responsive_utils.dart';
 import '../models/study_hub_models.dart';
 
 class StudySessionSetup extends StatefulWidget {
@@ -62,6 +63,7 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).primaryColor;
+    final isMobile = context.isMobile;
 
     return Container(
       decoration: BoxDecoration(
@@ -69,23 +71,23 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            widget.isDark ? const Color(0xFF1B2838) : Colors.white,
+            widget.isDark ? const Color(0xFF1E293B) : Colors.white,
             widget.isDark
-                ? const Color(0xFF1B2838).withOpacity(0.95)
+                ? const Color(0xFF1E293B).withOpacity(0.95)
                 : Colors.white.withOpacity(0.95),
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: widget.isDark
-              ? Colors.purple.withOpacity(0.3)
-              : Colors.grey.withOpacity(0.2),
+              ? const Color(0xFF6366F1).withOpacity(0.3)
+              : Colors.grey.withOpacity(0.15),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.purple.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF6366F1).withOpacity(0.1),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -94,45 +96,66 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
         children: [
           // Header with gradient accent
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(isMobile ? 20 : 24),
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
                   color: widget.isDark
-                      ? Colors.grey.withOpacity(0.2)
+                      ? Colors.grey.withOpacity(0.15)
                       : Colors.grey.withOpacity(0.1),
                 ),
               ),
             ),
-            child: Text(
-              'Start a New Study Session',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: widget.isDark ? Colors.white : Colors.black87,
-              ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.auto_awesome,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Text(
+                  'Start a New Study Session',
+                  style: TextStyle(
+                    fontSize: isMobile ? 18 : 22,
+                    fontWeight: FontWeight.bold,
+                    color: widget.isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+              ],
             ),
           ),
 
           Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(isMobile ? 20 : 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Step 1: Choose your journey
                 _buildStepHeader(
+                  context,
                   1,
                   'Choose your journey',
                   'Pick what you\'re training for. This sets the tutor\'s style.',
                 ),
                 const SizedBox(height: 16),
-                _buildJourneySelection(),
+                _buildJourneySelection(context),
                 const SizedBox(height: 8),
                 _buildExpandDivider(),
                 const SizedBox(height: 16),
 
                 // Step 2: Exam selection
                 _buildStepHeader(
+                  context,
                   2,
                   'Exam selection',
                   _needsExamSelection
@@ -142,7 +165,7 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
                 ),
                 if (_needsExamSelection) ...[
                   const SizedBox(height: 16),
-                  _buildExamSelection(),
+                  _buildExamSelection(context),
                 ],
                 const SizedBox(height: 8),
                 _buildExpandDivider(),
@@ -150,12 +173,13 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
 
                 // Step 3: Enter a topic and start
                 _buildStepHeader(
+                  context,
                   3,
                   'Enter a topic and start',
-                  'Be specific for best results (symptom, condition, guideline, vignette).',
+                  'Be specific for best results (symptom, condition, guideline).',
                 ),
                 const SizedBox(height: 16),
-                _buildTopicInputRow(primaryColor),
+                _buildTopicInputRow(context, primaryColor),
               ],
             ),
           ),
@@ -165,11 +189,13 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
   }
 
   Widget _buildStepHeader(
+    BuildContext context,
     int step,
     String title,
     String subtitle, {
     Widget? trailing,
   }) {
+    final isMobile = context.isMobile;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -178,9 +204,16 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
           height: 28,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF9C27B0), Color(0xFFE91E63)],
+              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
             ),
             borderRadius: BorderRadius.circular(14),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF6366F1).withOpacity(0.3),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Center(
             child: Text(
@@ -202,7 +235,7 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
                 title,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 15,
+                  fontSize: isMobile ? 14 : 15,
                   color: widget.isDark ? Colors.white : Colors.black87,
                 ),
               ),
@@ -210,7 +243,7 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
               Text(
                 subtitle,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: isMobile ? 12 : 13,
                   color: widget.isDark ? Colors.grey[400] : Colors.grey[600],
                 ),
               ),
@@ -240,7 +273,24 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
     );
   }
 
-  Widget _buildJourneySelection() {
+  Widget _buildJourneySelection(BuildContext context) {
+    final isMobile = context.isMobile;
+
+    if (isMobile) {
+      // Stack vertically on mobile
+      return Column(
+        children: StudyJourney.values.map((journey) {
+          final isSelected = _selectedJourney == journey;
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: journey != StudyJourney.values.last ? 10 : 0,
+            ),
+            child: _buildJourneyCard(journey, isSelected),
+          );
+        }).toList(),
+      );
+    }
+
     return Row(
       children: StudyJourney.values.map((journey) {
         final isSelected = _selectedJourney == journey;
@@ -257,6 +307,8 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
   }
 
   Widget _buildJourneyCard(StudyJourney journey, bool isSelected) {
+    final primaryColor = Theme.of(context).primaryColor;
+
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -269,38 +321,71 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
           }
         });
       },
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: widget.isDark ? const Color(0xFF0D1B2A) : Colors.grey[100],
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected
+              ? primaryColor.withOpacity(0.1)
+              : (widget.isDark ? const Color(0xFF0F172A) : Colors.grey[50]),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected
-                ? Theme.of(context).primaryColor
-                : (widget.isDark ? Colors.grey[700]! : Colors.grey[300]!),
+                ? primaryColor
+                : (widget.isDark ? Colors.grey[700]! : Colors.grey[200]!),
             width: isSelected ? 2 : 1,
           ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: primaryColor.withOpacity(0.2),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Text(
-              journey.title,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-                color: widget.isDark ? Colors.white : Colors.black87,
+            if (isSelected)
+              Container(
+                width: 20,
+                height: 20,
+                margin: const EdgeInsets.only(right: 10),
+                decoration: BoxDecoration(
+                  color: primaryColor,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 14),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              journey.description,
-              style: TextStyle(
-                fontSize: 12,
-                color: widget.isDark ? Colors.grey[400] : Colors.grey[600],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    journey.title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: isSelected
+                          ? primaryColor
+                          : (widget.isDark ? Colors.white : Colors.black87),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    journey.description,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: widget.isDark
+                          ? Colors.grey[400]
+                          : Colors.grey[600],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -308,7 +393,7 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
     );
   }
 
-  Widget _buildExamSelection() {
+  Widget _buildExamSelection(BuildContext context) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -324,27 +409,32 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
               });
             },
             backgroundColor: widget.isDark
-                ? const Color(0xFF0D1B2A)
-                : Colors.grey[100],
-            selectedColor: Theme.of(context).primaryColor.withOpacity(0.3),
+                ? const Color(0xFF0F172A)
+                : Colors.grey[50],
+            selectedColor: const Color(0xFF6366F1).withOpacity(0.2),
             labelStyle: TextStyle(
-              color: widget.isDark ? Colors.white : Colors.black87,
+              color: isSelected
+                  ? const Color(0xFF6366F1)
+                  : (widget.isDark ? Colors.white : Colors.black87),
               fontSize: 13,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
             ),
             side: BorderSide(
               color: isSelected
-                  ? Theme.of(context).primaryColor
+                  ? const Color(0xFF6366F1)
                   : (widget.isDark ? Colors.grey[700]! : Colors.grey[300]!),
             ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           );
         }),
-        TextButton(
+        TextButton.icon(
           onPressed: () {
             setState(() {
               _examSkipped = true;
             });
           },
-          child: Text('Skip', style: TextStyle(color: Colors.grey[500])),
+          icon: Icon(Icons.skip_next, size: 18, color: Colors.grey[500]),
+          label: Text('Skip', style: TextStyle(color: Colors.grey[500])),
         ),
       ],
     );
@@ -359,7 +449,94 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
     );
   }
 
-  Widget _buildTopicInputRow(Color primaryColor) {
+  Widget _buildTopicInputRow(BuildContext context, Color primaryColor) {
+    final isMobile = context.isMobile;
+
+    if (isMobile) {
+      return Column(
+        children: [
+          TextField(
+            controller: _topicController,
+            decoration: InputDecoration(
+              hintText: 'Enter a complaint/topic (e.g., chest pain, asthma)',
+              hintStyle: TextStyle(
+                color: widget.isDark ? Colors.grey[500] : Colors.grey[400],
+                fontSize: 14,
+              ),
+              filled: true,
+              fillColor: widget.isDark
+                  ? const Color(0xFF0F172A)
+                  : Colors.grey[50],
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(
+                  color: widget.isDark ? Colors.grey[700]! : Colors.grey[200]!,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(
+                  color: Color(0xFF6366F1),
+                  width: 2,
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
+              prefixIcon: Icon(
+                Icons.search,
+                color: widget.isDark ? Colors.grey[500] : Colors.grey[400],
+              ),
+            ),
+            style: TextStyle(
+              color: widget.isDark ? Colors.white : Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                ),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF6366F1).withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ElevatedButton.icon(
+                onPressed: _handleStartStudying,
+                icon: const Icon(Icons.auto_awesome, size: 18),
+                label: const Text('Start Studying'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: Colors.white,
+                  shadowColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     return Row(
       children: [
         Expanded(
@@ -374,15 +551,32 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
               ),
               filled: true,
               fillColor: widget.isDark
-                  ? const Color(0xFF0D1B2A)
-                  : Colors.grey[100],
+                  ? const Color(0xFF0F172A)
+                  : Colors.grey[50],
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(
+                  color: widget.isDark ? Colors.grey[700]! : Colors.grey[200]!,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(
+                  color: Color(0xFF6366F1),
+                  width: 2,
+                ),
               ),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 16,
+              ),
+              prefixIcon: Icon(
+                Icons.search,
+                color: widget.isDark ? Colors.grey[500] : Colors.grey[400],
               ),
             ),
             style: TextStyle(
@@ -390,13 +584,20 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 16),
         Container(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF9C27B0), Color(0xFFE91E63)],
+              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
             ),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF6366F1).withOpacity(0.3),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: ElevatedButton.icon(
             onPressed: _handleStartStudying,
@@ -406,9 +607,9 @@ class _StudySessionSetupState extends State<StudySessionSetup> {
               backgroundColor: Colors.transparent,
               foregroundColor: Colors.white,
               shadowColor: Colors.transparent,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
           ),
